@@ -1,4 +1,5 @@
 const express = require('express')
+const { randomInt } = require('crypto')
 
 // Appel de la fonction express() pour creer une instance de notre application 
 // la variable app represente notre serveur web
@@ -48,6 +49,13 @@ app.get('/api/pokemons', (req,res) => {
     }
 
     res.json(pokemons)
+})
+
+// Renvoie un pokemon choisi aléatoirement
+app.get('/api/pokemons/aleatoire', (req,res) => {
+    const index = randomInt(pokemons.length)
+
+    res.json(pokemons[index])
 })
 
 // renvoie un pokemon a partir de son id
