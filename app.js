@@ -1,6 +1,6 @@
 const express = require('express')
 const { randomInt } = require('crypto')
-
+const morgan = require('morgan')
 
 let nombreDeRequetes = 0
 
@@ -27,13 +27,7 @@ const dresseurs = [
 ]
 
 // Affiche chaque reçue dans le terminal
-app.use((req, res, next) => {
-    nombreDeRequetes++
-
-    console.log(`Requête n°${nombreDeRequetes} : ${req.method} ${req.url}`)
-
-    next()
-})
+app.use(morgan('dev'))
 
 const verifierId = (req,res,next) => {
     const id = Number(req.params.id)
@@ -114,11 +108,21 @@ app.get('/api/statistiques', (req, res) => {
 })
 
 
+app.get('/api/test-erreur', (req,res) => {
+    throw new Error('Erreur volontaire pourle test')
+})
+
 app.use((req, res, next) => {
     res.status(404).json({message : `la route ${req.method} ${req.url} n'existe pas`})
 })
 
-    // demarre le serveur
-    app.listen(port,() => {
+// Gere tout les erreurs survenues dans les routes
+app.use((err, req,res,next) => {
+    console.log(err)
+    res.status(500).json ({message: 'Erreur interne du serveur'})
+})
+
+// demarre le serveur
+app.listen(port,() => {
         console.log(`Serveur démarré sur http://localhost:${port}`)
-    })
+})
