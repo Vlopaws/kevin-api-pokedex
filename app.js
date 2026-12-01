@@ -23,7 +23,12 @@ const dresseurs = [
     { id: 4, nom: 'Régis', ville: 'bourg-palette' }
 ]
 
+// Affiche chaque reçue dans le terminal
+app.use((req, res, next) => {
+    console.log(`${req.method} ${req.url}`)
 
+    next()
+})
 
 app.get('/', (req, res) => {
     // le corps de la fonction
@@ -94,7 +99,12 @@ app.get('/api/dresseurs/:id', (req,res) => {
     res.json(dresseurs)
 })
 
-// demarre le serveur
-app.listen(port,() => {
-    console.log(`Serveur démarré sur http://localhost:${port}`)
+
+app.use((req, res, next) => {
+    res.status(404).json({message : "Route introuvable"})
 })
+
+    // demarre le serveur
+    app.listen(port,() => {
+        console.log(`Serveur démarré sur http://localhost:${port}`)
+    })
