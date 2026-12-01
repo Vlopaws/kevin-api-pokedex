@@ -1,6 +1,9 @@
 const express = require('express')
 const { randomInt } = require('crypto')
 
+
+let nombreDeRequetes = 0
+
 // Appel de la fonction express() pour creer une instance de notre application 
 // la variable app represente notre serveur web
 const app = express()
@@ -25,10 +28,26 @@ const dresseurs = [
 
 // Affiche chaque reçue dans le terminal
 app.use((req, res, next) => {
-    console.log(`${req.method} ${req.url}`)
+    nombreDeRequetes++
+
+    console.log(`Requête n°${nombreDeRequetes} : ${req.method} ${req.url}`)
 
     next()
 })
+
+const verifierId = (req,res,next) => {
+    const id = Number(req.params.id)
+
+    if(Number.isNaN(id)) {
+        res.status(400).json ({ message : "l'id doit être un nombre"})
+    }
+
+    req.id = id 
+    next()
+}
+
+
+
 
 app.get('/', (req, res) => {
     // le corps de la fonction
@@ -64,13 +83,9 @@ app.get('/api/pokemons/aleatoire', (req,res) => {
 })
 
 // renvoie un pokemon a partir de son id
-app.get('/api/pokemons/:id', (req, res) => {
-    const id = Number(req.params.id)
+app.get('/api/pokemons/:id',verifierId, (req, res) => {
 
-    if (Number.isNaN(id)) {
-        return res.status(400).json({message: "L'identifiant doit etre un nombre"})
-    }
-    const pokemon = pokemons.find(p => p.id === id)
+    const pokemon = pokemons.find(p => p.id === req.id)
 
     if(!pokemon) {
         return res.status(404).json({message: 'Pokemon introuvable'})
@@ -83,25 +98,24 @@ app.get('/api/dresseurs', (req,res) => {
     res.json(dresseurs)
 })
 
-app.get('/api/dresseurs/:id', (req,res) => {
-    const id = Number(req.params.id)
+app.get('/api/dresseurs/:id', verifierId,(req,res) => {
 
-
-    if (Number.isNaN(id)) {
-        return res.status(400).json({message: "L'identifiant doit etre un nombre"})
-    }
-    const dresseurs = dresseurs.find(d => d.id === id)
+    const dresseur = dresseurs.find(d => d.id === req.id)
     
-    if(!dresseurs) {
+    if(!dresseur) {
         return res.status(404).json({message: 'Dresseurs introuvable'})
     }
 
-    res.json(dresseurs)
+    res.json(dresseur)
+})
+
+app.get('/api/statistiques', (req, res) => {
+    res.json({ nombreDeRequetes })
 })
 
 
 app.use((req, res, next) => {
-    res.status(404).json({message : "Route introuvable"})
+    res.status(404).json({message : `la route ${req.method} ${req.url} n'existe pas`})
 })
 
     // demarre le serveur
