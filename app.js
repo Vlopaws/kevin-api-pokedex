@@ -166,6 +166,17 @@ app.put('/api/pokemon/:id', verifierId, (req,res) => {
     res.json(pokemon)
 })
 
+app.delete('/api/pokemon/:id', verifierId, (req,res) => {
+    const index = pokemons.findIndex(p => p.id === req.id)
+
+    if (index === -1) {
+        return res.status(404).json({message: " Pokemon introuvable"})
+    }
+
+    pokemons.splice(index,1)
+
+    res.status(204).json()
+}) 
 
 app.get('/api/dresseurs', (req,res) => {
     res.json(dresseurs)
