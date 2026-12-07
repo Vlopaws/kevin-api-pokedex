@@ -87,7 +87,7 @@ app.post('/api/pokemons', (req, res) => {
     nom = undefined => false => !false => true
     */
     if (!nom || !type) {
-        res.status(400).json({message: "Le champ nom/type est obligatoire"})
+        return res.status(400).json({message: "Le champ nom/type est obligatoire"})
     }
 
     let idMax = 0
@@ -101,6 +101,30 @@ app.post('/api/pokemons', (req, res) => {
     pokemons.push(nouveauPokemon)
 
     res.status(201).json(nouveauPokemon)
+})
+
+app.post('/api/dresseurs', (req, res) => {
+    const nom = req.body.nom
+    const ville = req.body.ville
+
+    /*
+    nom = undefined => false => !false => true
+    */
+    if (!nom || !ville) {
+        return res.status(400).json({message: "Le champ nom/ville est obligatoire"})
+    }
+
+    let idMax = 0
+    for(const dresseur of dresseurs) {
+        if(dresseur.id > idMax) {
+            idMax = dresseur.id
+        }
+    }
+
+    const nouveauDresseur = {id: idMax + 1, nom:nom, ville:ville}
+    dresseurs.push(nouveauDresseur)
+
+    res.status(201).json(nouveauDresseur)
 })
 
 // Renvoie un pokemon choisi aléatoirement
@@ -118,6 +142,27 @@ app.get('/api/pokemons/:id',verifierId, (req, res) => {
     if(!pokemon) {
         return res.status(404).json({message: 'Pokemon introuvable'})
     }
+    res.json(pokemon)
+})
+
+// Modifie un pokémon
+app.put('/api/pokemon/:id', verifierId, (req,res) => {
+    const pokemon = pokemons.find(p => p.id === req.id)
+
+    if(!pokemon) {
+        return res.status(404).json({message: "Pokémon introuvable"})
+    }
+
+    const nom = req.body.nom
+    const type = req.body.type
+
+    if (!nom || !type) {
+        return res.status(400).json({message: "Les champs nom et type sont obligatoire"})
+    }
+
+    pokemon.nom = nom
+    pokemon.type = type
+
     res.json(pokemon)
 })
 
