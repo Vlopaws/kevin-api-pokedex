@@ -1,6 +1,9 @@
 const express = require('express')
 const { randomInt } = require('crypto')
 const morgan = require('morgan')
+const { cpSync } = require('fs')
+const pokemons = require('./data/pokemons')
+const dresseurs = require('./data/dresseurs')
 
 let nombreDeRequetes = 0
 
@@ -17,21 +20,6 @@ app.use(express.json())
 
 // indique sur quel port le serveur ecoute les requetes envoye par les clients
 const port = 3004
-
-const pokemons = [
-    {id: 1, nom: 'Bulbizzare', type: 'plante'},
-    {id: 4, nom: 'Salameche', type: 'feu'},
-    {id: 7, nom: 'Carapuce', type: 'eau'},
-    {id: 25, nom: 'pikachu', type: 'electrik'},
-    {id: 37, nom: 'goupix', type: 'feu'}
-]
-
-const dresseurs = [
-    { id: 1, nom: 'Sacha', ville: 'bourg-palette' },
-    { id: 2, nom: 'Ondine', ville: 'azuria' },
-    { id: 3, nom: 'Pierre', ville: 'argenta' },
-    { id: 4, nom: 'Régis', ville: 'bourg-palette' }
-]
 
 // Affiche chaque reçue dans le terminal
 app.use(morgan('dev'))
