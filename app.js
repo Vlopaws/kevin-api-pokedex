@@ -4,12 +4,19 @@ const morgan = require('morgan')
 
 let nombreDeRequetes = 0
 
+/*
+CRUD = Create, Read, Update, Delete 
+
+*/
+
 // Appel de la fonction express() pour creer une instance de notre application 
 // la variable app represente notre serveur web
 const app = express()
 
+app.use(express.json())
+
 // indique sur quel port le serveur ecoute les requetes envoye par les clients
-const port = 3000
+const port = 3004
 
 const pokemons = [
     {id: 1, nom: 'Bulbizzare', type: 'plante'},
@@ -29,14 +36,16 @@ const dresseurs = [
 // Affiche chaque reçue dans le terminal
 app.use(morgan('dev'))
 
-const verifierId = (req,res,next) => {
+const verifierId = (req, res, next) => {
     const id = Number(req.params.id)
 
-    if(Number.isNaN(id)) {
-        res.status(400).json ({ message : "l'id doit être un nombre"})
+    if (Number.isNaN(id)) {
+        return res.status(400).json({
+            message: "L'id doit être un nombre"
+        })
     }
 
-    req.id = id 
+    req.id = id
     next()
 }
 
@@ -67,6 +76,31 @@ app.get('/api/pokemons', (req,res) => {
     }
 
     res.json(pokemons)
+})
+
+//route test : affiche les données envoyées par le client
+app.post('/api/pokemons', (req, res) => {
+    const nom = req.body.nom
+    const type = req.body.type
+
+    /*
+    nom = undefined => false => !false => true
+    */
+    if (!nom || !type) {
+        res.status(400).json({message: "Le champ nom/type est obligatoire"})
+    }
+
+    let idMax = 0
+    for(const pokemon of pokemons) {
+        if(pokemon.id > idMax) {
+            idMax = pokemon.id
+        }
+    }
+
+    const nouveauPokemon = {id: idMax + 1, nom:nom, type:type}
+    pokemons.push(nouveauPokemon)
+
+    res.status(201).json(nouveauPokemon)
 })
 
 // Renvoie un pokemon choisi aléatoirement
