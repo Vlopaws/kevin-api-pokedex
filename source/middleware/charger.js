@@ -1,10 +1,11 @@
 // Cherche le Pokémon correspondant a req.id
 
-const db = require("../config/database")
+const Pokemon = require('../models/Pokemon')
+const Dresseur = require('../models/Dresseur')
 
 const chargerPokemon = async (req, res, next) => {
-    const [lignes] = await db.execute("SELECT * FROM pokemons WHERE id=?", [req.id])
-    const pokemon = lignes[0]
+    //renvoie un seul objet ou null si aucun pok trouvé
+    const pokemon = await Pokemon.findByPk(req.id)
 
     if (!pokemon) {
         return res.status(404).json({ message : 'Pokémon introuvable' })
@@ -16,8 +17,7 @@ const chargerPokemon = async (req, res, next) => {
 
 // Cherche le dresseur correspondant à req.id
 const chargerDresseur = async (req,res, next) => {
-    const [lignes] = await db.execute("SELECT * FROM dresseurs WHERE id=?", [req.id])
-    const dresseur = lignes[0]
+    const dresseur = await Dresseur.findByPk(req.id)
 
     if (!dresseur) {
         return res.status(404).json({ message: 'Dresseur introuvable'})

@@ -3,18 +3,19 @@ const router = express.Router()
 const verifierId = require('../middleware/verifierId')
 const {chargerDresseur} = require('../middleware/charger')
 const db = require("../config/database")
+const Dresseur = require('../models/Dresseur')
 
 //renvoie la liste des dresseurs (filtrable par ville)
 router.get('/', async (req,res) => {
     const ville = req.query.ville
 
     if (ville) {
-        const [resultat] = await db.execute("SELECT * FROM dresseurs WHERE ville=?", [ville])
+        const resultat = await Dresseur.findAll({where: {ville: ville}})
         return res.json(resultat)
     }
 
-    const [lignes] = await db.execute("SELECT * FROM dresseurs")
-    res.json(lignes)
+    const dresseurs = await Dresseur.findAll()
+    res.json(dresseurs)
 })
 
 // Ajoute un dresseur
@@ -36,8 +37,8 @@ router.post('/', async (req, res) => {
 
 // Renvoie le nombre de dresseurs (à déclarer avant /:id)
 router.get('/nombre', async (req,res) => {
-    const [lignes] = await db.execute("SELECT COUNT(*) AS total FROM dresseurs")
-    res.json(lignes[0])
+    const total = await Dresseur.count()
+    res.json({ total: total })
 })
 
 // renvoie un dresseur a partir de son id

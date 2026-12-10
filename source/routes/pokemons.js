@@ -4,6 +4,7 @@ const verifierId = require('../middleware/verifierId')
 const {chargerPokemon} = require('../middleware/charger')
 const db = require("../config/database")
 const Pokemon = require ('../models/Pokemon')
+const sequelize = require('../config/sequelize')
 
 module.exports = router
 
@@ -40,8 +41,8 @@ router.post('/', async (req, res) => {
 
 // Renvoie un pokemon choisi aléatoirement
 router.get('/aleatoire', async (req,res) => {
-    const [lignes] = await db.execute("SELECT * FROM pokemons ORDER BY RAND() LIMIT 1")
-    res.json(lignes[0])
+    const pokemon = await Pokemon.findOne({ order: sequelize.random() })
+    res.json(pokemon)
 })
 
 // renvoie un pokemon a partir de son id
