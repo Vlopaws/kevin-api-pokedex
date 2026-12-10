@@ -3,7 +3,7 @@ const router = express.Router()
 const verifierId = require('../middleware/verifierId')
 const {chargerPokemon} = require('../middleware/charger')
 const db = require("../config/database")
-
+const Pokemon = require ('../models/Pokemon')
 
 module.exports = router
 
@@ -12,15 +12,15 @@ router.get('/', async (req,res) => {
     const type = req.query.type
 
     if (type) {
-        const [resultat] = await db.execute("SELECT * FROM pokemons WHERE type=?", [type])
+        const resultat = await Pokemon.findAll({where: {type: type}})
         return res.json(resultat)
     }
 
-    const [pokemons] = await db.execute("SELECT * FROM pokemons")
+    const pokemons = await Pokemon.findAll()
     res.json(pokemons)
 })
 
-//route test : affiche les données envoyées par le client
+
 router.post('/', async (req, res) => {
     const nom = req.body.nom
     const type = req.body.type

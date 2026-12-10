@@ -4,7 +4,7 @@ const morgan = require('morgan')
 const {gestionErreur, routeIntrouvable} = require('./middleware/erreur')
 const routerPokemons = require('./routes/pokemons')
 const routerDresseurs = require('./routes/dresseurs')
-
+const sequelize = require('./config/sequelize')
 
 
 const port = 3004
@@ -51,6 +51,12 @@ app.use(routeIntrouvable)
 
 // Gere tout les erreurs survenues dans les routes
 app.use(gestionErreur)
+
+
+sequelize.authenticate()
+    .then(() => console.log("connexion a la bdd réussis"))
+    .catch((error) => console.error("connexion a la bdd impossible", error.message))
+
 
 // demarre le serveur
 app.listen(port,() => {
