@@ -4,6 +4,10 @@ const morgan = require('morgan')
 const { cpSync } = require('fs')
 const pokemons = require('./data/pokemons')
 const dresseurs = require('./data/dresseurs')
+const verifierId = require('./middleware/verifierId')
+const {chargerPokemon, chargerDresseur} = require('./middleware/charger')
+const {gestionErreur, routeIntrouvable} = require('./middleware/erreur')
+
 
 let nombreDeRequetes = 0
 
@@ -23,20 +27,6 @@ const port = 3004
 
 // Affiche chaque reçue dans le terminal
 app.use(morgan('dev'))
-
-const verifierId = (req, res, next) => {
-    const id = Number(req.params.id)
-
-    if (Number.isNaN(id)) {
-        return res.status(400).json({
-            message: "L'id doit être un nombre"
-        })
-    }
-
-    req.id = id
-    next()
-}
-
 
 
 
@@ -123,7 +113,7 @@ app.get('/api/pokemons/aleatoire', (req,res) => {
 })
 
 // renvoie un pokemon a partir de son id
-app.get('/api/pokemons/:id',verifierId, (req, res) => {
+app.get('/api/pokemons/:id',verifierId, chargerPokemon,(req, res) => {
 
     const pokemon = pokemons.find(p => p.id === req.id)
 
@@ -134,7 +124,7 @@ app.get('/api/pokemons/:id',verifierId, (req, res) => {
 })
 
 // Modifie un pokémon
-app.put('/api/pokemon/:id', verifierId, (req,res) => {
+app.put('/api/pokemons/:id', verifierId, (req,res) => {
     const pokemon = pokemons.find(p => p.id === req.id)
 
     if(!pokemon) {
@@ -154,7 +144,7 @@ app.put('/api/pokemon/:id', verifierId, (req,res) => {
     res.json(pokemon)
 })
 
-app.delete('/api/pokemon/:id', verifierId, (req,res) => {
+app.delete('/api/pokemons/:id', verifierId, (req,res) => {
     const index = pokemons.findIndex(p => p.id === req.id)
 
     if (index === -1) {
@@ -170,7 +160,7 @@ app.get('/api/dresseurs', (req,res) => {
     res.json(dresseurs)
 })
 
-app.get('/api/dresseurs/:id', verifierId,(req,res) => {
+app.get('/api/dresseurs/:id', verifierId, chargerDresseur, (req,res) => {
 
     const dresseur = dresseurs.find(d => d.id === req.id)
     
@@ -186,19 +176,12 @@ app.get('/api/statistiques', (req, res) => {
 })
 
 
-app.get('/api/test-erreur', (req,res) => {
-    throw new Error('Erreur volontaire pourle test')
-})
 
-app.use((req, res, next) => {
-    res.status(404).json({message : `la route ${req.method} ${req.url} n'existe pas`})
-})
+// app.use()
+app.use(routeIntrouvable)
 
 // Gere tout les erreurs survenues dans les routes
-app.use((err, req,res,next) => {
-    console.log(err)
-    res.status(500).json ({message: 'Erreur interne du serveur'})
-})
+app.use(gestionErreur)
 
 // demarre le serveur
 app.listen(port,() => {
