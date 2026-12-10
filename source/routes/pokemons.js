@@ -4,18 +4,21 @@ const { randomInt } = require('crypto')
 const pokemons = require('../data/pokemons')
 const verifierId = require('../middleware/verifierId')
 const {chargerPokemon} = require('../middleware/charger')
+const db = require("../config/database")
+
 
 module.exports = router
 
 //renvoie la list des pokemons
-router.get('/', (req,res) => {
+router.get('/', async (req,res) => {
     const type = req.query.type
 
     if (type) {
-        const resultat = pokemons.filter(p => p.type === type)
+        const [resultat] = await db.execute("SELECT * FROM pokemons WHERE type=?", [type])
         return res.json(resultat)
     }
 
+    const [pokemons] = await db.execute("SELECT * FROM pokemons")
     res.json(pokemons)
 })
 
