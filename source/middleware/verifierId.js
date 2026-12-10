@@ -4,7 +4,7 @@ const verifierId = (req, res, next) => {
 
     if (Number.isNaN(id)) {
         return res.status(400).json({
-            message: "L'id doit être un nombre"
+            message: "L'identifiant doit être un nombre"
         })
     }
 
