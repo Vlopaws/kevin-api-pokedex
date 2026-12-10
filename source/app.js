@@ -7,26 +7,25 @@ const dresseurs = require('./data/dresseurs')
 const verifierId = require('./middleware/verifierId')
 const {chargerPokemon, chargerDresseur} = require('./middleware/charger')
 const {gestionErreur, routeIntrouvable} = require('./middleware/erreur')
+const routerPokemons = require('./routes/pokemons')
 
 
-let nombreDeRequetes = 0
 
-/*
-CRUD = Create, Read, Update, Delete 
-
-*/
-
+const port = 3004
 // Appel de la fonction express() pour creer une instance de notre application 
 // la variable app represente notre serveur web
 const app = express()
 
 app.use(express.json())
-
-// indique sur quel port le serveur ecoute les requetes envoye par les clients
-const port = 3004
-
 // Affiche chaque reçue dans le terminal
 app.use(morgan('dev'))
+app.use('/api/pokemons', routerPokemons)
+
+
+
+
+let nombreDeRequetes = 0
+
 
 
 
@@ -44,42 +43,6 @@ app.get('/api/status', (req,res) => {
     res.send('API opérationnelle')
 })
 
-//renvoie la list des pokemons
-app.get('/api/pokemons', (req,res) => {
-    const type = req.query.type
-
-    if (type) {
-        const resultat = pokemons.filter(p => p.type === type)
-        return res.json(resultat)
-    }
-
-    res.json(pokemons)
-})
-
-//route test : affiche les données envoyées par le client
-app.post('/api/pokemons', (req, res) => {
-    const nom = req.body.nom
-    const type = req.body.type
-
-    /*
-    nom = undefined => false => !false => true
-    */
-    if (!nom || !type) {
-        return res.status(400).json({message: "Le champ nom/type est obligatoire"})
-    }
-
-    let idMax = 0
-    for(const pokemon of pokemons) {
-        if(pokemon.id > idMax) {
-            idMax = pokemon.id
-        }
-    }
-
-    const nouveauPokemon = {id: idMax + 1, nom:nom, type:type}
-    pokemons.push(nouveauPokemon)
-
-    res.status(201).json(nouveauPokemon)
-})
 
 app.post('/api/dresseurs', (req, res) => {
     const nom = req.body.nom
@@ -105,56 +68,6 @@ app.post('/api/dresseurs', (req, res) => {
     res.status(201).json(nouveauDresseur)
 })
 
-// Renvoie un pokemon choisi aléatoirement
-app.get('/api/pokemons/aleatoire', (req,res) => {
-    const index = randomInt(pokemons.length)
-
-    res.json(pokemons[index])
-})
-
-// renvoie un pokemon a partir de son id
-app.get('/api/pokemons/:id',verifierId, chargerPokemon,(req, res) => {
-
-    const pokemon = pokemons.find(p => p.id === req.id)
-
-    if(!pokemon) {
-        return res.status(404).json({message: 'Pokemon introuvable'})
-    }
-    res.json(pokemon)
-})
-
-// Modifie un pokémon
-app.put('/api/pokemons/:id', verifierId, (req,res) => {
-    const pokemon = pokemons.find(p => p.id === req.id)
-
-    if(!pokemon) {
-        return res.status(404).json({message: "Pokémon introuvable"})
-    }
-
-    const nom = req.body.nom
-    const type = req.body.type
-
-    if (!nom || !type) {
-        return res.status(400).json({message: "Les champs nom et type sont obligatoire"})
-    }
-
-    pokemon.nom = nom
-    pokemon.type = type
-
-    res.json(pokemon)
-})
-
-app.delete('/api/pokemons/:id', verifierId, (req,res) => {
-    const index = pokemons.findIndex(p => p.id === req.id)
-
-    if (index === -1) {
-        return res.status(404).json({message: " Pokemon introuvable"})
-    }
-
-    pokemons.splice(index,1)
-
-    res.status(204).json()
-}) 
 
 app.get('/api/dresseurs', (req,res) => {
     res.json(dresseurs)
