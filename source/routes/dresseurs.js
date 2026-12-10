@@ -3,17 +3,19 @@ const router = express.Router()
 const dresseurs = require('../data/dresseurs')
 const verifierId = require('../middleware/verifierId')
 const {chargerDresseur} = require('../middleware/charger')
+const db = require("../config/database")
 
 //renvoie la liste des dresseurs (filtrable par ville)
-router.get('/', (req,res) => {
+router.get('/', async (req,res) => {
     const ville = req.query.ville
 
     if (ville) {
-        const resultat = dresseurs.filter(d => d.ville === ville)
+        const [resultat] = await db.execute("SELECT * FROM dresseurs WHERE ville=?", [ville])
         return res.json(resultat)
     }
 
-    res.json(dresseurs)
+    const [lignes] = await db.execute("SELECT * FROM dresseurs")
+    res.json(lignes)
 })
 
 // Ajoute un dresseur
@@ -42,8 +44,9 @@ router.post('/', (req, res) => {
 })
 
 // Renvoie le nombre de dresseurs (à déclarer avant /:id)
-router.get('/nombre', (req,res) => {
-    res.json({ total: dresseurs.length })
+router.get('/nombre', async (req,res) => {
+    const [lignes] = await db.execute("SELECT COUNT(*) AS total FROM dresseurs")
+    res.json(lignes[0])
 })
 
 // renvoie un dresseur a partir de son id
@@ -52,7 +55,13 @@ router.get('/:id', verifierId, chargerDresseur, (req,res) => {
 })
 
 // Modifie un dresseur
-router.put('/:id', verifierId, chargerDresseur, (req,res) => {
+router.put('/:id', verifierId, (req,res) => {
+    const dresseur = dresseurs.find(d => d.id === req.id)
+
+    if (!dresseur) {
+        return res.status(404).json({message: "Dresseur introuvable"})
+    }
+
     const nom = req.body.nom
     const ville = req.body.ville
 
@@ -60,15 +69,19 @@ router.put('/:id', verifierId, chargerDresseur, (req,res) => {
         return res.status(400).json({message: "Les champs nom et ville sont obligatoire"})
     }
 
-    req.dresseur.nom = nom
-    req.dresseur.ville = ville
+    dresseur.nom = nom
+    dresseur.ville = ville
 
-    res.json(req.dresseur)
+    res.json(dresseur)
 })
 
 // Supprime un dresseur
-router.delete('/:id', verifierId, chargerDresseur, (req,res) => {
+router.delete('/:id', verifierId, (req,res) => {
     const index = dresseurs.findIndex(d => d.id === req.id)
+
+    if (index === -1) {
+        return res.status(404).json({message: "Dresseur introuvable"})
+    }
 
     dresseurs.splice(index,1)
 

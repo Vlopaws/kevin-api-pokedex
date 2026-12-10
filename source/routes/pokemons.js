@@ -1,6 +1,5 @@
 const express = require('express')
 const router = express.Router()
-const { randomInt } = require('crypto')
 const pokemons = require('../data/pokemons')
 const verifierId = require('../middleware/verifierId')
 const {chargerPokemon} = require('../middleware/charger')
@@ -23,7 +22,7 @@ router.get('/', async (req,res) => {
 })
 
 //route test : affiche les données envoyées par le client
-router.post('/', (req, res) => {
+router.post('/', async (req, res) => {
     const nom = req.body.nom
     const type = req.body.type
 
@@ -34,35 +33,23 @@ router.post('/', (req, res) => {
         return res.status(400).json({message: "Le champ nom/type est obligatoire"})
     }
 
-    let idMax = 0
-    for(const pokemon of pokemons) {
-        if(pokemon.id > idMax) {
-            idMax = pokemon.id
-        }
-    }
+    const [resultat] = await db.execute("INSERT INTO pokemons (nom, type) VALUES (?,?)", [nom, type])
 
-    const nouveauPokemon = {id: idMax + 1, nom:nom, type:type}
+    const nouveauPokemon = {id: resultat.insertId, nom:nom, type:type}
     pokemons.push(nouveauPokemon)
 
     res.status(201).json(nouveauPokemon)
 })
 
 // Renvoie un pokemon choisi aléatoirement
-router.get('/aleatoire', (req,res) => {
-    const index = randomInt(pokemons.length)
-
-    res.json(pokemons[index])
+router.get('/aleatoire', async (req,res) => {
+    const [lignes] = await db.execute("SELECT * FROM pokemons ORDER BY RAND() LIMIT 1")
+    res.json(lignes[0])
 })
 
 // renvoie un pokemon a partir de son id
-router.get('/:id',verifierId, chargerPokemon,(req, res) => {
-
-    const pokemon = pokemons.find(p => p.id === req.id)
-
-    if(!pokemon) {
-        return res.status(404).json({message: 'Pokemon introuvable'})
-    }
-    res.json(pokemon)
+router.get('/:id', verifierId, chargerPokemon, (req, res) => {
+    res.json(req.pokemon)
 })
 
 // Modifie un pokémon
