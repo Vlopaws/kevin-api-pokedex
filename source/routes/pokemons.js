@@ -1,6 +1,5 @@
 const express = require('express')
 const router = express.Router()
-const pokemons = require('../data/pokemons')
 const verifierId = require('../middleware/verifierId')
 const {chargerPokemon} = require('../middleware/charger')
 const db = require("../config/database")
@@ -36,8 +35,6 @@ router.post('/', async (req, res) => {
     const [resultat] = await db.execute("INSERT INTO pokemons (nom, type) VALUES (?,?)", [nom, type])
 
     const nouveauPokemon = {id: resultat.insertId, nom:nom, type:type}
-    pokemons.push(nouveauPokemon)
-
     res.status(201).json(nouveauPokemon)
 })
 
@@ -62,15 +59,15 @@ router.put('/:id', verifierId, chargerPokemon, async (req,res) => {
         return res.status(400).json({message: "Les champs nom et type sont obligatoire"})
     }
 
-    await db.execute("UPDATE pokemons SET nom= ?, type=?, WHERE id=?", [nom, type, req.id])
+    await db.execute("UPDATE pokemons SET nom= ?, type=? WHERE id=?", [nom, type, req.id])
 
     res.json({id:req.id, nom:nom, type:type})
 })
 
-router.delete('/:id', verifierId, (req,res) => {
-    const [resultat] = await db.execute("DELETE FROM pokemons WHERE id=?" [req.id])
+router.delete('/:id', verifierId, async (req,res) => {
+    const [resultat] = await db.execute("DELETE FROM pokemons WHERE id=?", [req.id])
 
-    if(resultat.affectedRow === 0) {
+    if(resultat.affectedRows === 0) {
         return res.status(404).json({message: "Pokemon introuvable"})
     }
     res.status(204).json()
