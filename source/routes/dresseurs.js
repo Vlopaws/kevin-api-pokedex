@@ -5,6 +5,7 @@ const {chargerDresseur} = require('../middleware/charger')
 const db = require("../config/database")
 const Dresseur = require('../models/Dresseur')
 const verifierJeton = require('../middleware/verifierJeton')
+const verifierAdmin = require('../middleware/verifierAdmin')
 
 //renvoie la liste des dresseurs (filtrable par ville)
 router.get('/', async (req,res) => {
@@ -62,7 +63,7 @@ router.put('/:id', verifierJeton, verifierId, chargerDresseur, async (req,res) =
 })
 
 // Supprime un dresseur
-router.delete('/:id', verifierJeton, verifierId, async (req,res) => {
+router.delete('/:id', verifierJeton, verifierAdmin, verifierId, async (req,res) => {
     const nombre = await Dresseur.destroy ({where : {id: req.id}})
 
     if (nombre === 0) {

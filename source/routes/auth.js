@@ -73,4 +73,14 @@ router.post("/connexion", async (req,res) => {
     res.json({jeton: jeton})
 })
 
+router.get("/moi", verifierJeton, async (req, res) => {
+
+    const utilisateur = await Utilisateur.findByPk(
+        req.utilisateur.id,
+        { attributes: ['id', 'email', 'role'] }
+    )
+
+    return res.json(utilisateur)
+})
+
 module.exports = router

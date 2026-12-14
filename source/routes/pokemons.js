@@ -6,7 +6,7 @@ const db = require("../config/database")
 const Pokemon = require ('../models/Pokemon')
 const sequelize = require('../config/sequelize')
 const verifierJeton = require('../middleware/verifierJeton')
-
+const verifierAdmin = require('../middleware/verifierAdmin')
 
 module.exports = router
 
@@ -68,7 +68,7 @@ router.put('/:id',verifierJeton, verifierId, chargerPokemon, async (req,res) => 
     res.json({id:req.id, nom:nom, type:type})
 })
 
-router.delete('/:id', verifierJeton, verifierId, async (req,res) => {
+router.delete('/:id', verifierJeton, verifierAdmin, verifierId, async (req,res) => {
     const nombre = await Pokemon.destroy({where: {id: req.id}})
 
     if(nombre === 0) {
