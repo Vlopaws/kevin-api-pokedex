@@ -14,6 +14,22 @@ router.post('/inscription', async (req, res) => {
         return res.status(400).json({message: "Les champs email et mot_de_passe sont obligatoires"})
     }
 
+    if(!email.includes("@")) {
+        return res.status(400).json({message: "l'email n'est pas valide"})
+    }
+
+    if(motDePasse.length < 8) {
+        return res.status(400).json({message: "le mot de passe doit contenir au moins 8 caractères."})
+    }
+
+    const utilisateurExistant = await Utilisateur.findOne({
+        where: { email: email }
+    })
+
+    if (utilisateurExistant) {
+        return res.status(409).json({message: "Cet email est déjà utilisé"})
+}
+
 
     //10 = cout de calcul, plus il est élevé et plus cela sera lent a casser
     const hash = await bcrypt.hash(motDePasse, 10)
