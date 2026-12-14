@@ -1,6 +1,10 @@
 require("dotenv").config()
+const fs = require('node:fs')
+const path = require('node:path')
 const express = require('express')
 const morgan = require('morgan')
+const YAML = require('yaml')
+const swaggerUi = require('swagger-ui-express')
 const {gestionErreur, routeIntrouvable} = require('./middleware/erreur')
 const routerPokemons = require('./routes/pokemons')
 const routerDresseurs = require('./routes/dresseurs')
@@ -13,13 +17,18 @@ const port = 3004
 // la variable app represente notre serveur web
 const app = express()
 
+//lire le fichier text openapi
+const fichierDoc = fs.readFileSync(path.join(__dirname, '..', 'docs', 'openapi.yaml'), 'utf8')
+//convertire le text yaml dans un objet js
+const documentation = YAML.parse(fichierDoc)
+
 app.use(express.json())
 // Affiche chaque reçue dans le terminal
 app.use(morgan('dev'))
 app.use('/api/pokemons', routerPokemons)
 app.use('/api/dresseurs', routerDresseurs)
 app.use("/api/auth", routerAuth)
-
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(documentation))
 
 
 

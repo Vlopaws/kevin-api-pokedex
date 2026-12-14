@@ -2,6 +2,7 @@ const Utilisateur = require("../models/Utilisateur")
 const express = require('express')
 const bcrypt = require("bcryptjs")
 const jwt = require('jsonwebtoken')
+const verifierJeton = require('../middleware/verifierJeton')
 
 const router = express.Router()
 

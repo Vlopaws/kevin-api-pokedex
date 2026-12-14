@@ -1,0 +1,14 @@
+#version standard openapi
+
+info:
+  title: API Pokedex
+  description: API REST pour gérer des pokemons
+  version: 1.0.0
+
+# adress of the API server
+servers:
+  - url: http://localhost:3000
+    description: Local server
+
+# Les routes
+path : {}
