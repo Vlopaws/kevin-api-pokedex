@@ -33,9 +33,8 @@ router.post('/', async (req, res) => {
         return res.status(400).json({message: "Le champ nom/type est obligatoire"})
     }
 
-    const [resultat] = await db.execute("INSERT INTO pokemons (nom, type) VALUES (?,?)", [nom, type])
+    const nouveauPokemon = await Pokemon.create({nom: nom, type: type})
 
-    const nouveauPokemon = {id: resultat.insertId, nom:nom, type:type}
     res.status(201).json(nouveauPokemon)
 })
 
