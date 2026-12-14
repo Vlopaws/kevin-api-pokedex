@@ -5,6 +5,8 @@ const {chargerPokemon} = require('../middleware/charger')
 const db = require("../config/database")
 const Pokemon = require ('../models/Pokemon')
 const sequelize = require('../config/sequelize')
+const verifierJeton = require('../middleware/verifierJeton')
+
 
 module.exports = router
 
@@ -22,7 +24,7 @@ router.get('/', async (req,res) => {
 })
 
 
-router.post('/', async (req, res) => {
+router.post('/', verifierJeton, async (req, res) => {
     const nom = req.body.nom
     const type = req.body.type
 
@@ -50,7 +52,7 @@ router.get('/:id', verifierId, chargerPokemon, (req, res) => {
 })
 
 // Modifie un pokémon
-router.put('/:id', verifierId, chargerPokemon, async (req,res) => {
+router.put('/:id',verifierJeton, verifierId, chargerPokemon, async (req,res) => {
 
     const nom = req.body.nom
     const type = req.body.type
@@ -66,7 +68,7 @@ router.put('/:id', verifierId, chargerPokemon, async (req,res) => {
     res.json({id:req.id, nom:nom, type:type})
 })
 
-router.delete('/:id', verifierId, async (req,res) => {
+router.delete('/:id', verifierJeton, verifierId, async (req,res) => {
     const nombre = await Pokemon.destroy({where: {id: req.id}})
 
     if(nombre === 0) {

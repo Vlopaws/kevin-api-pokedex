@@ -4,6 +4,7 @@ const verifierId = require('../middleware/verifierId')
 const {chargerDresseur} = require('../middleware/charger')
 const db = require("../config/database")
 const Dresseur = require('../models/Dresseur')
+const verifierJeton = require('../middleware/verifierJeton')
 
 //renvoie la liste des dresseurs (filtrable par ville)
 router.get('/', async (req,res) => {
@@ -19,7 +20,7 @@ router.get('/', async (req,res) => {
 })
 
 // Ajoute un dresseur
-router.post('/', async (req, res) => {
+router.post('/', verifierJeton, async (req, res) => {
     const nom = req.body.nom
     const ville = req.body.ville
 
@@ -47,7 +48,7 @@ router.get('/:id', verifierId, chargerDresseur, (req,res) => {
 })
 
 // Modifie un dresseur
-router.put('/:id', verifierId, chargerDresseur, async (req,res) => {
+router.put('/:id', verifierJeton, verifierId, chargerDresseur, async (req,res) => {
     const nom = req.body.nom
     const ville = req.body.ville
 
@@ -61,7 +62,7 @@ router.put('/:id', verifierId, chargerDresseur, async (req,res) => {
 })
 
 // Supprime un dresseur
-router.delete('/:id', verifierId, async (req,res) => {
+router.delete('/:id', verifierJeton, verifierId, async (req,res) => {
     const nombre = await Dresseur.destroy ({where : {id: req.id}})
 
     if (nombre === 0) {
