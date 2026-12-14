@@ -59,15 +59,17 @@ router.put('/:id', verifierId, chargerPokemon, async (req,res) => {
         return res.status(400).json({message: "Les champs nom et type sont obligatoire"})
     }
 
-    await db.execute("UPDATE pokemons SET nom= ?, type=? WHERE id=?", [nom, type, req.id])
+    // 1er objet, SET (nv valeurs), 2eme objet = where (quelle ligne dans la table)
+    // Sans where toutes les lignes de la table pokemon seront modifiés
+    await Pokemon.update({nom: nom, type: type}, {where: {id: req.id}})
 
     res.json({id:req.id, nom:nom, type:type})
 })
 
 router.delete('/:id', verifierId, async (req,res) => {
-    const [resultat] = await db.execute("DELETE FROM pokemons WHERE id=?", [req.id])
+    const nombre = await Pokemon.destroy({where: {id: req.id}})
 
-    if(resultat.affectedRows === 0) {
+    if(nombre === 0) {
         return res.status(404).json({message: "Pokemon introuvable"})
     }
     res.status(204).json()
