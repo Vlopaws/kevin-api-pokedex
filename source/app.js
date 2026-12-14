@@ -5,6 +5,7 @@ const {gestionErreur, routeIntrouvable} = require('./middleware/erreur')
 const routerPokemons = require('./routes/pokemons')
 const routerDresseurs = require('./routes/dresseurs')
 const sequelize = require('./config/sequelize')
+const routerAuth = require('./routes/auth')
 
 
 const port = 3004
@@ -17,6 +18,7 @@ app.use(express.json())
 app.use(morgan('dev'))
 app.use('/api/pokemons', routerPokemons)
 app.use('/api/dresseurs', routerDresseurs)
+app.use("/api/auth", routerAuth)
 
 
 

@@ -30,9 +30,9 @@ router.post('/', async (req, res) => {
         return res.status(400).json({message: "Les champs nom et ville sont obligatoires"})
     }
 
-    const [resultat] = await db.execute("INSERT INTO dresseurs (nom, ville) VALUES (?,?)", [nom, ville])
+    const nouveauDresseur = await Dresseur.create({nom: nom, ville: ville})
 
-    res.status(201).json({id: resultat.insertId, nom:nom, ville:ville})
+    res.status(201).json(nouveauDresseur)
 })
 
 // Renvoie le nombre de dresseurs (à déclarer avant /:id)
@@ -55,16 +55,16 @@ router.put('/:id', verifierId, chargerDresseur, async (req,res) => {
         return res.status(400).json({message: "Les champs nom et ville sont obligatoires"})
     }
 
-    await db.execute("UPDATE dresseurs SET nom=?, ville=? WHERE id=?", [nom, ville, req.id])
+    await Dresseur.update({nom: nom, ville: ville}, {where: {id: req.id}})
 
-    res.json({id: req.id, nom:nom, ville:ville})
+    res.json({id: req.id, nom: nom, ville: ville})
 })
 
 // Supprime un dresseur
 router.delete('/:id', verifierId, async (req,res) => {
-    const [resultat] = await db.execute("DELETE FROM dresseurs WHERE id=?", [req.id])
+    const nombre = await Dresseur.destroy ({where : {id: req.id}})
 
-    if (resultat.affectedRows === 0) {
+    if (nombre === 0) {
         return res.status(404).json({message: "Dresseur introuvable"})
     }
 
