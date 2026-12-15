@@ -9,12 +9,26 @@ servers:
   - url: http://localhost:3004
     description: Serveur local
 
+tags:
+  - name: Pokémon
+    description: Opérations sur les Pokémon
+  - name: Dresseurs
+    description: Opérations sur les dresseurs
+
 paths:
   /api/pokemons:
     get:
       tags:
         - Pokémon
       summary: Lire tous les Pokémon
+      parameters:
+        - name: limit
+          in: query
+          description: Limite le nombre de Pokémon retournés
+          required: false
+          schema:
+            type: integer
+            example: 10
       responses:
         '200':
           description: Liste de tous les Pokémon
@@ -34,6 +48,49 @@ paths:
                     type:
                       type: string
                       example: electrik
+    post:
+      tags:
+        - Pokémon
+      summary: Ajouter un Pokémon
+      requestBody:
+        description: Pokémon à ajouter
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PokemonSaisie'
+      responses:
+        '201':
+          description: Pokémon ajouté avec succès
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pokemon'
+              example:
+                id: 26
+                nom: Evoli  
+                type: normal
+        '400':
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erreur'
+              example:
+                message: Le nom et le type sont requis
+
+  /api/pokemons/aleatoire:
+    get:
+      tags:
+        - Pokémon
+      summary: Lire un Pokémon au hasard
+      responses:
+        '200':
+          description: Un Pokémon choisi au hasard
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pokemon'
 
   /api/pokemons/{id}:
     parameters:
@@ -51,18 +108,143 @@ paths:
       summary: Lire un Pokémon
       responses:
         '200':
-          description: Le Pokémon demandé
+          description: Détails du Pokémon
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pokemon'
+        '404':
+          description: Pokémon introuvable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erreur'
+        '400':
+          description: L'identifiant doit être un nombre
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erreur'
+              example:
+                message: L'identifiant doit être un nombre
+
+  /api/dresseurs:
+    get:
+      tags:
+        - Dresseurs
+      summary: Lire tous les dresseurs
+      parameters:
+        - name: ville
+          in: query
+          description: Filtre les dresseurs par ville
+          required: false
+          schema:
+            type: string
+            example: bourg-palette
+      responses:
+        '200':
+          description: Liste des dresseurs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Dresseur'
+
+  /api/dresseurs/nombre:
+    get:
+      tags:
+        - Dresseurs
+      summary: Compter les dresseurs
+      responses:
+        '200':
+          description: Nombre total de dresseurs
           content:
             application/json:
               schema:
                 type: object
                 properties:
-                  id:
+                  total:
                     type: integer
-                    example: 25
-                  nom:
-                    type: string
-                    example: Pikachu
-                  type:
-                    type: string
-                    example: electrik
+                    example: 4
+
+  /api/dresseurs/{id}:
+    parameters:
+      - name: id
+        in: path
+        description: Identifiant du dresseur
+        required: true
+        schema:
+          type: integer
+          example: 1
+
+    get:
+      tags:
+        - Dresseurs
+      summary: Lire un dresseur
+      responses:
+        '200':
+          description: Détails du dresseur
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Dresseur'
+        '400':
+          description: L'identifiant doit être un nombre
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erreur'
+              example:
+                message: L'identifiant doit être un nombre
+        '404':
+          description: Dresseur introuvable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erreur'
+              example:
+                message: Dresseur introuvable
+
+# Elements réutilisables pour les schémas, paramètres, réponses, etc.
+components:
+  schemas:
+    PokemonSaisie:
+      type: object
+      properties:
+        nom:
+          type: string
+          example: Evolie
+        type:
+          type: string
+          example: Normal
+    Pokemon:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 25
+        nom:
+          type: string
+          example: Pikachu
+        type:
+          type: string
+          example: electrik
+    Dresseur:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        nom:
+          type: string
+          example: Sacha
+        ville:
+          type: string
+          example: bourg-palette
+    Erreur:
+      type: object
+      properties:
+        message:
+          type: string
+          example: Pokémon introuvable
