@@ -1,14 +1,68 @@
-#version standard openapi
+openapi: 3.0.3
 
 info:
-  title: API Pokedex
-  description: API REST pour gérer des pokemons
+  title: API Pokémon
+  description: Documentation de mon API REST Pokémon
   version: 1.0.0
 
-# adress of the API server
 servers:
-  - url: http://localhost:3000
-    description: Local server
+  - url: http://localhost:3004
+    description: Serveur local
 
-# Les routes
-path : {}
+paths:
+  /api/pokemons:
+    get:
+      tags:
+        - Pokémon
+      summary: Lire tous les Pokémon
+      responses:
+        '200':
+          description: Liste de tous les Pokémon
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: integer
+                      example: 25
+                    nom:
+                      type: string
+                      example: Pikachu
+                    type:
+                      type: string
+                      example: electrik
+
+  /api/pokemons/{id}:
+    parameters:
+      - name: id
+        in: path
+        description: Identifiant du Pokémon
+        required: true
+        schema:
+          type: integer
+          example: 25
+
+    get:
+      tags:
+        - Pokémon
+      summary: Lire un Pokémon
+      responses:
+        '200':
+          description: Le Pokémon demandé
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                    example: 25
+                  nom:
+                    type: string
+                    example: Pikachu
+                  type:
+                    type: string
+                    example: electrik
