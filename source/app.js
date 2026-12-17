@@ -1,6 +1,6 @@
-require("dotenv").config()
-const fs = require('node:fs')
 const path = require('node:path')
+require("dotenv").config({path: path.join(__dirname, '..', '.env')})
+const fs = require('node:fs')
 const express = require('express')
 const morgan = require('morgan')
 const YAML = require('yaml')
@@ -12,7 +12,7 @@ const sequelize = require('./config/sequelize')
 const routerAuth = require('./routes/auth')
 
 
-const port = 3004
+const port = process.env.PORT || 3004
 // Appel de la fonction express() pour creer une instance de notre application 
 // la variable app represente notre serveur web
 const app = express()
@@ -70,6 +70,7 @@ sequelize.authenticate()
 
 
 // demarre le serveur
-app.listen(port,() => {
+// Ip donné par le serveur si local ip = undefined 
+app.listen(port,process.env.IP, () => {
         console.log(`Serveur démarré sur http://localhost:${port}`)
 })

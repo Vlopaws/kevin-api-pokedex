@@ -6,8 +6,8 @@ info:
   version: 1.0.0
 
 servers:
-  - url: http://localhost:3004
-    description: Serveur local
+  - url: /
+    description: Serveur qui affiche la documentation
 
 tags:
   - name: Pokémon
@@ -78,6 +78,8 @@ paths:
                 $ref: '#/components/schemas/Erreur'
               example:
                 message: Le nom et le type sont requis
+      security:
+        - jeton : []
 
   /api/pokemons/aleatoire:
     get:
@@ -248,3 +250,8 @@ components:
         message:
           type: string
           example: Pokémon introuvable
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: X-API-KEY
